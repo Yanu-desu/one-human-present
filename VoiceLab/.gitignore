@@ -1,0 +1,6 @@
+.venv/
+*.onnx
+*.bin
+*.wav
+__pycache__/
+retired-takes/

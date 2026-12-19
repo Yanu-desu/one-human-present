@@ -1,0 +1,522 @@
+[
+  {
+    "id": "ae88f625cac29433",
+    "speaker": "Dystenvia",
+    "text": "The fans in the sealed wing just slowed again. A woman’s sharing her mask with her boy. He’s turning blue."
+  },
+  {
+    "id": "c375728217e0d50a",
+    "speaker": "You",
+    "text": "One human? Dystenvia, it’s just you and me in here. Which one of us did it leave out?"
+  },
+  {
+    "id": "3839d5b40cb5ffbb",
+    "speaker": "Dystenvia",
+    "text": "You’ve been my best friend since we were six. I know you’re human. I need you to believe I am too."
+  },
+  {
+    "id": "ea93182e5b25dec7",
+    "speaker": "You",
+    "text": "I was the evacuation clerk. I got them in before the ash buried the city. Why can’t I let them out?"
+  },
+  {
+    "id": "42d66a9bbeb27e3f",
+    "speaker": "Dystenvia",
+    "text": "The head count controls the doors and the air supply. You need four signed statements to change it."
+  },
+  {
+    "id": "88c95a69468899f1",
+    "speaker": "You",
+    "text": "You said malware took over the records. Why is there a woman chained to my desk?"
+  },
+  {
+    "id": "1fb567a34cb0eb99",
+    "speaker": "Dystenvia",
+    "text": "She’s a projection. All four programs stole faces from the women in our old safety films."
+  },
+  {
+    "id": "c990b6253c4e7214",
+    "speaker": "Dystenvia",
+    "text": "I’ll oversee the interviews from behind the one-way glass. You’ll hear me on the intercom."
+  },
+  {
+    "id": "90187cfdd17e3679",
+    "speaker": "Iona",
+    "text": "I’m Iona. A network worm. I spread from computer to computer on my own. I know every name at every gate."
+  },
+  {
+    "id": "d1e710fc476ffa4b",
+    "speaker": "Dystenvia",
+    "text": "Mim is spyware. She recorded patients at the gate clinic without their knowledge. She saw who got in."
+  },
+  {
+    "id": "f1eeef948e56e123",
+    "speaker": "Mim",
+    "text": "The nurse wrote down every heartbeat. When she ran out of paper she used the backs of death certificates."
+  },
+  {
+    "id": "51b1a87c40de7f9d",
+    "speaker": "You",
+    "text": "That lens in your eye just read my badge. Why does the screen say you’re me?"
+  },
+  {
+    "id": "75961d428e102d05",
+    "speaker": "Mim",
+    "text": "I’ve worn your name so long I answer to it. Try calling me."
+  },
+  {
+    "id": "e292741cb54ef2fc",
+    "speaker": "Sable",
+    "text": "Two people walked in on one badge. I keep the gate orders. I can tell you who allowed it."
+  },
+  {
+    "id": "bcd1b5ea085d6c7b",
+    "speaker": "You",
+    "text": "Then sign your statement, Sable. You can hear them choking through the wall."
+  },
+  {
+    "id": "206d84aa3cd7491e",
+    "speaker": "Sable",
+    "text": "Once I sign, they’ll cut my power to run a ventilator. You see why I’d like you to lose."
+  },
+  {
+    "id": "afcb2a9f2df31fbb",
+    "speaker": "Vesper",
+    "text": "Your signature got them inside. I keep the head count. I saw what happened when the doors shut."
+  },
+  {
+    "id": "09530b535a6326cb",
+    "speaker": "Dystenvia",
+    "text": "Vesper is ransomware. She locked the census files. She wants payment to unlock them."
+  },
+  {
+    "id": "3fec6d8ae7cc47f3",
+    "speaker": "Vesper",
+    "text": "How much is that boy’s next breath worth to you, clerk?"
+  },
+  {
+    "id": "993cf0c4a4d13f30",
+    "speaker": "Dystenvia",
+    "text": "Can you hear me? To slow a worm down, cut infected computers off from the rest of the network."
+  },
+  {
+    "id": "245f74b88f1a0b88",
+    "speaker": "Dystenvia",
+    "text": "Pick one of three defense cards. The best defense saves a recording and hurts her the most."
+  },
+  {
+    "id": "704db071b6bcaae6",
+    "speaker": "Dystenvia",
+    "text": "Corruption measures the damage. At twelve, she has to sign. If you hit twelve first, we start over."
+  },
+  {
+    "id": "def3f987d54284e0",
+    "speaker": "Dystenvia",
+    "text": "Once per interview, Copy makes a backup. It blocks up to two points of damage for this round only."
+  },
+  {
+    "id": "4d71c679b8136dc3",
+    "speaker": "Mim",
+    "text": "Hiding your hands under the desk again? You did that when the nurse asked who died on your shift."
+  },
+  {
+    "id": "fe11140d61d7362c",
+    "speaker": "Dystenvia",
+    "text": "Keep private details off that computer. Use trusted security software to check for spyware."
+  },
+  {
+    "id": "b443ef6c67a21516",
+    "speaker": "Sable",
+    "text": "The guard who installed me thought I was an official update for the ticket printer."
+  },
+  {
+    "id": "e86571cfad4c7d28",
+    "speaker": "Dystenvia",
+    "text": "She’s a Trojan. She passes for software you trust. Check the source before you run a program."
+  },
+  {
+    "id": "8388c1c3ed3c005d",
+    "speaker": "Vesper",
+    "text": "Call it a rescue fee if the word ransom bothers you."
+  },
+  {
+    "id": "68d7269e4fe41f9d",
+    "speaker": "Dystenvia",
+    "text": "Even if we pay, she might keep the files locked. Protect the clean backups. Keep them offline."
+  },
+  {
+    "id": "badf205019166352",
+    "speaker": "You",
+    "text": "Play the last second again."
+  },
+  {
+    "id": "c77c478a39b97a62",
+    "speaker": "Dystenvia",
+    "text": "I thought that was an echo. Hear the little click before each one?"
+  },
+  {
+    "id": "57b6fcfe06275fe0",
+    "speaker": "Iona",
+    "text": "A girl handed me ticket fourteen. A minute later her father handed me the same ticket."
+  },
+  {
+    "id": "1323d0755f0cf568",
+    "speaker": "You",
+    "text": "The slow one. I used to hear it at every shift inspection."
+  },
+  {
+    "id": "e0f17484ba2762e1",
+    "speaker": "Dystenvia",
+    "text": "I’d hold my breath to slow mine down. The nurse always caught me."
+  },
+  {
+    "id": "5556e1b0c83b2806",
+    "speaker": "Dystenvia",
+    "text": "That squeak. We used to oil the hinge with the drippings from the soup pot."
+  },
+  {
+    "id": "f936ed68177214ff",
+    "speaker": "You",
+    "text": "I kept that seal under my desk. Nobody else had a key."
+  },
+  {
+    "id": "05f60e70e6a5d6e3",
+    "speaker": "Dystenvia",
+    "text": "I can hear the fan through this wall. It’s still turning at that speed."
+  },
+  {
+    "id": "604bb2cd71f6ec7e",
+    "speaker": "Dystenvia",
+    "text": "No gate recording yet. Pick the strongest defense to save it."
+  },
+  {
+    "id": "823bee5d705e9f66",
+    "speaker": "Iona",
+    "text": "If you get my signature, they’ll let you search the archives."
+  },
+  {
+    "id": "0551a9f73e2a2f6f",
+    "speaker": "Dystenvia",
+    "text": "The medical tape is missing. The best defense saves it. We can also recover it after she signs."
+  },
+  {
+    "id": "b62ee8f951cff255",
+    "speaker": "Dystenvia",
+    "text": "No recording of the closing bell. A strong defense can still save it, or we can recover it later."
+  },
+  {
+    "id": "ac547e959cad87c9",
+    "speaker": "Dystenvia",
+    "text": "We still need the ventilation log. Choose the best defense or recover it once she signs."
+  },
+  {
+    "id": "4e66a83d304573d7",
+    "speaker": "Iona",
+    "text": "Three places to look for the gate recording. I’ve been in two of them."
+  },
+  {
+    "id": "57c7faa3946c6be3",
+    "speaker": "Dystenvia",
+    "text": "Restore the verified offline archive. It was disconnected. She couldn’t reach it."
+  },
+  {
+    "id": "4987a088218c41c0",
+    "speaker": "Mim",
+    "text": "There’s a verified offline archive at the clinic. I’ve always wondered what they kept from me."
+  },
+  {
+    "id": "48d6f0503d900cf3",
+    "speaker": "Sable",
+    "text": "My signature gives you access to the verified offline archive. The closing bell is on that tape."
+  },
+  {
+    "id": "44ac8a02844c2024",
+    "speaker": "Vesper",
+    "text": "One copy of the ventilation log escaped me. They put it in a verified offline archive."
+  },
+  {
+    "id": "9de96bbf70dc46c3",
+    "speaker": "Dystenvia",
+    "text": "That second sound has its own click. The gate relay fired twice."
+  },
+  {
+    "id": "49f8c4beeb1625ce",
+    "speaker": "You",
+    "text": "You sound scared."
+  },
+  {
+    "id": "3bcb3774d028ae2b",
+    "speaker": "Dystenvia",
+    "text": "You’d gone through already. I remember trying to see you through the wire."
+  },
+  {
+    "id": "566d7e0565d64db9",
+    "speaker": "Mim",
+    "text": "That borrowed heartbeat frightened me. Does that make the fear mine?"
+  },
+  {
+    "id": "ad7e65953045da8e",
+    "speaker": "Sable",
+    "text": "One impression for the office. One for the families. I kept both."
+  },
+  {
+    "id": "863bc9b2c7daeb24",
+    "speaker": "You",
+    "text": "Nobody turned the dial. The relay did it when the census came in."
+  },
+  {
+    "id": "f8d8f53d39eea19e",
+    "speaker": "Dystenvia",
+    "text": "You forgot my name for a minute. Look at the glass. I’m still here. We can try again."
+  },
+  {
+    "id": "22e985a89af2c418",
+    "speaker": "Dystenvia",
+    "text": "You called me by the nurse’s name. Let’s start again."
+  },
+  {
+    "id": "ed63c767d8beb041",
+    "speaker": "Sable",
+    "text": "We can carry that balance forward. Take a moment to find your own handwriting."
+  },
+  {
+    "id": "c5bf58655781f81c",
+    "speaker": "Dystenvia",
+    "text": "You went quiet when the fan slowed. Stay with me this time."
+  },
+  {
+    "id": "47d004078ebf62be",
+    "speaker": "Iona",
+    "text": "Seat 14 appears twice on the evacuation list."
+  },
+  {
+    "id": "3004175d7855af24",
+    "speaker": "Dystenvia",
+    "text": "One signature. Three to go. Check the tape against the paper list before we move on."
+  },
+  {
+    "id": "1d625bed8e443184",
+    "speaker": "Mim",
+    "text": "Two people passed on badge 06."
+  },
+  {
+    "id": "127ff791f458c9de",
+    "speaker": "Mim",
+    "text": "I can sign that. I was there for both of them. In a way."
+  },
+  {
+    "id": "de80ac860486428c",
+    "speaker": "Sable",
+    "text": "You signed the order allowing shared badges."
+  },
+  {
+    "id": "55743f55b16d5f4c",
+    "speaker": "You",
+    "text": "I crossed the last letter twice. My hand always shook in the cold."
+  },
+  {
+    "id": "9b6a9451ec9cb045",
+    "speaker": "Vesper",
+    "text": "The census fell to 420. Ventilation fell with it."
+  },
+  {
+    "id": "3d69139cd628c0a0",
+    "speaker": "Vesper",
+    "text": "I locked the records after the fans slowed. Your signature was there long before mine."
+  },
+  {
+    "id": "9129ceadf3c0479e",
+    "speaker": "You",
+    "text": "One entry on the paper manifest. Why did the gate sound twice?"
+  },
+  {
+    "id": "e7d0d7352cf9e009",
+    "speaker": "Dystenvia",
+    "text": "I used to count those buzzers on the night shift. One per person."
+  },
+  {
+    "id": "fc7547cfa2297c5f",
+    "speaker": "Iona",
+    "text": "I had two people for one seat. Which one was I supposed to leave in the ash?"
+  },
+  {
+    "id": "d1d06b9bf781494f",
+    "speaker": "You",
+    "text": "Two pulses at once. They’re both filed under my badge."
+  },
+  {
+    "id": "2e80e30644f932bd",
+    "speaker": "Dystenvia",
+    "text": "I remember you passing it back through the wire. You said the guard would understand."
+  },
+  {
+    "id": "e1aaa45bac668c6a",
+    "speaker": "You",
+    "text": "Did he?"
+  },
+  {
+    "id": "c56d7eccfb51909e",
+    "speaker": "Dystenvia",
+    "text": "He asked if he could do the same for his wife."
+  },
+  {
+    "id": "b4ba76d41f439e50",
+    "speaker": "You",
+    "text": "No approvals after closing. But the seal comes down after the bell."
+  },
+  {
+    "id": "83de6b728258faa9",
+    "speaker": "Dystenvia",
+    "text": "You asked me to keep the queue quiet. I stood on a chair and sang until my voice went."
+  },
+  {
+    "id": "6f1591b0896d3e4d",
+    "speaker": "You",
+    "text": "637 people inside. Air for 420. The wheel counted 217 more than the fan did."
+  },
+  {
+    "id": "ead565e4b9b6a1f8",
+    "speaker": "Dystenvia",
+    "text": "Seal that slip with the ventilation log. Now we can prove how much air to ask for."
+  },
+  {
+    "id": "2c572d435aab4452",
+    "speaker": "Dystenvia",
+    "text": "You used to tap the desk twice when you needed me to cover your shift."
+  },
+  {
+    "id": "dc478d71702ee215",
+    "speaker": "You",
+    "text": "I still do that?"
+  },
+  {
+    "id": "bd2afdcbb836c605",
+    "speaker": "Dystenvia",
+    "text": "I can see you doing it through the glass right now."
+  },
+  {
+    "id": "07241f9ad710a59c",
+    "speaker": "Dystenvia",
+    "text": "Mim keeps practicing your laugh. She gets the hitch right. I wish she’d stop."
+  },
+  {
+    "id": "b0cb7277d46e603c",
+    "speaker": "Dystenvia",
+    "text": "That mask is a copy of the face on the old access passes. I used to wave people through on sight."
+  },
+  {
+    "id": "780f287321dd4b26",
+    "speaker": "Dystenvia",
+    "text": "I put my hand over the vent. Someone on the other side knocked twice."
+  },
+  {
+    "id": "cba5a3f128d16e6e",
+    "speaker": "You",
+    "text": "I remember pressing down hard enough to snap the point."
+  },
+  {
+    "id": "5bf3f29f2679755e",
+    "speaker": "You",
+    "text": "There’s a pinhole through the zero. That was mine."
+  },
+  {
+    "id": "e8211f5d05e9e88b",
+    "speaker": "Dystenvia",
+    "text": "See that neat little oval? The day supervisor drew it before going home."
+  },
+  {
+    "id": "631ed57cc56a6207",
+    "speaker": "You",
+    "text": "The brass wheel advanced every time somebody pushed through."
+  },
+  {
+    "id": "ba337bcfa5cd50bd",
+    "speaker": "You",
+    "text": "I remember the wire now. I handed you my badge after I crossed. I wanted you inside before the ash hit."
+  },
+  {
+    "id": "bf527da4e23fe6b6",
+    "speaker": "Dystenvia",
+    "text": "You signed the same exception for hundreds of families. We thought we’d found them beds."
+  },
+  {
+    "id": "0d980aea152d44f4",
+    "speaker": "You",
+    "text": "At midnight the shelter merged every repeated badge. It cut the air for everyone it stopped counting."
+  },
+  {
+    "id": "5b21dc184378a5ad",
+    "speaker": "Dystenvia",
+    "text": "It looked up our badge and found one name."
+  },
+  {
+    "id": "223a633e4a1f3716",
+    "speaker": "Dystenvia",
+    "text": "How long did you spend trying to work out which of us was human?"
+  },
+  {
+    "id": "d4528f78406f441a",
+    "speaker": "You",
+    "text": "Long enough to be ashamed."
+  },
+  {
+    "id": "f2b1baaeec7b0a80",
+    "speaker": "You",
+    "text": "Two humans present. I’m ready to sign."
+  },
+  {
+    "id": "dd54e4d0905f34f1",
+    "speaker": "Dystenvia",
+    "text": "Cross out card one. That's the worst risk."
+  },
+  {
+    "id": "c764cbc091655ca1",
+    "speaker": "Dystenvia",
+    "text": "Leave card two alone. It's too dangerous."
+  },
+  {
+    "id": "6de6f42178506c7a",
+    "speaker": "Dystenvia",
+    "text": "Drop card three. We can't afford that risk."
+  },
+  {
+    "id": "0be418fe7c7cbaed",
+    "speaker": "You",
+    "text": "The door opens. Two men carry the boy out on a blanket. His mother is still squeezing the breathing bag."
+  },
+  {
+    "id": "373649ebdd98f881",
+    "speaker": "Dystenvia",
+    "text": "When the door closes tonight, who gets counted tomorrow?"
+  },
+  {
+    "id": "77a792b7217d11a4",
+    "speaker": "Dystenvia",
+    "text": "Hold that lever. I’ll open the doors from here."
+  },
+  {
+    "id": "b4f7e7f8f6550586",
+    "speaker": "You",
+    "text": "The fans speed up. The boy gets a bed. His mother asks if his father made it through Gate Six."
+  },
+  {
+    "id": "42241ca6e277f385",
+    "speaker": "You",
+    "text": "I just erased the only list that could have told her."
+  },
+  {
+    "id": "be099c4b24c7976e",
+    "speaker": "You",
+    "text": "This is the evacuation clerk. I signed the shared badge order. My count cut the air to the wing."
+  },
+  {
+    "id": "4a22b2ba20ea7bfe",
+    "speaker": "You",
+    "text": "We have 637 crossings. We need medics at Gate Six. I’ll stay on this frequency."
+  },
+  {
+    "id": "823b0f47b43161d8",
+    "speaker": "Dystenvia",
+    "text": "The boy’s breathing on his own. His mother just asked me where to return the mask."
+  }
+]

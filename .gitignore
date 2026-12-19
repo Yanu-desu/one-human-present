@@ -1,0 +1,32 @@
+# The local workspace also contains other projects. Track only this game.
+/*
+!/.gitignore
+!/.gitattributes
+!/README.md
+!/OneHumanPresent/
+!/VoiceLab/
+!/Planning/
+/Planning/*
+!/Planning/defensive-sources.md
+!/docs/
+
+# Local editor state, output, credentials and test data
+.godot/
+.venv/
+__pycache__/
+*.pyc
+*.tmp
+*.log
+*.exe
+*.pck
+*.zip
+*.case
+*.jsonl
+*.key
+*.pfx
+*.pem
+.env
+.env.*
+export_credentials.cfg
+Thumbs.db
+.DS_Store
