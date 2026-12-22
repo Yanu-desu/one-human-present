@@ -35,6 +35,7 @@ def hz(midi):
     return 440 * 2**((midi-69)/12)
 
 
+# Reuse the synthesized note when a pitch and instrument recur.
 @lru_cache(maxsize=96)
 def instrument(kind, pitch):
     """A bowed swell, a felt hammer, a brass key, or an exhaled whistle."""
@@ -65,6 +66,7 @@ def instrument(kind, pitch):
     return note
 
 
+# Build the witness variations on a common timeline for synchronized playback.
 def score(who):
     track = array('f', [0])*FRAMES
 
@@ -146,6 +148,7 @@ def resolution(won):
     render(name, [track], -19)
 
 
+# Layer two impacts into one footstep.
 def step():
     track = [0.0]*round(RATE*0.32)
     grit = paper_noise(Random(61))
@@ -157,6 +160,7 @@ def step():
     render('step', [track], -22)
 
 
+# Export the music loops and short gameplay cues in one batch.
 if __name__ == '__main__':
     deal()
     resolution(True)

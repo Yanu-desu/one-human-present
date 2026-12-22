@@ -3,6 +3,7 @@ render_mode unshaded;
 uniform sampler2D wear : repeat_enable, filter_linear_mipmap;
 varying vec3 position;
 
+// Keep the smear pattern fixed to the pane in world space.
 void vertex() {
 	position = (MODEL_MATRIX * vec4(VERTEX,1.0)).xyz;
 }
@@ -11,6 +12,7 @@ void fragment() {
 	vec3 eye = normalize(CAMERA_POSITION_WORLD-position);
 	vec2 p = position.xy;
 	vec4 smears = texture(wear,p*vec2(0.31,0.67)+vec2(0.15,0.52));
+	// Shift the reflected light with the camera while the surface marks stay put.
 	vec2 ghost = p-eye.xy/max(eye.z,0.3)*1.80;
 	float top = exp(-70.0*abs(ghost.y-2.19)) * (1.0-smoothstep(0.49,0.95,abs(ghost.x)));
 	float edge = 1.0-smoothstep(0.0,0.27,min(1.54-abs(p.x),min(p.y-0.83,2.04-p.y)));

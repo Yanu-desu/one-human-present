@@ -2,6 +2,7 @@ extends SceneTree
 func _initialize():
 	call_deferred("run")
 
+# Wait for a completed frame before saving a room reference image.
 func capture(id,prefix="room-"):
 	await RenderingServer.frame_post_draw
 	var target=ProjectSettings.globalize_path("res://../Review")
@@ -9,6 +10,7 @@ func capture(id,prefix="room-"):
 	DirAccess.make_dir_recursive_absolute(target)
 	root.get_texture().get_image().save_png(target.path_join(prefix+id+".png"))
 
+# Exercise dialogue framing, camera restoration and mouth movement.
 func check_cameras(room):
 	var desk=room.cam.transform
 	room.set_priority("")
@@ -69,12 +71,14 @@ func check_cameras(room):
 	room.set_priority("left")
 	assert(room.cam.transform.is_equal_approx(desk))
 
+# Move in small steps so the test exercises the room's movement constraints.
 func walk_to(room,goal):
 	var delta=goal-room.cam.position
 	for step in 160:
 		room._step(delta/160.0)
 	assert(room.cam.position.distance_to(goal)<0.001)
 
+# Warm up rendering before sampling frame times and draw calls.
 func profile_room(room):
 	room.set_reduced_motion(false)
 	room.set_speaker("Iona")
@@ -92,6 +96,7 @@ func profile_room(room):
 	calls.sort()
 	print("Desk ",root.get_visible_rect().size," draw calls ",calls[36]," frame median ms ",times[36]," p95 ms ",times[68])
 
+# Build the room alone and choose the requested visual or performance checks.
 func run():
 	var room=preload("res://room/room.gd").new()
 	root.add_child(room)
@@ -177,6 +182,7 @@ func run():
 		walk_to(room,room.STOPS.chair)
 	for step in 120: room._step(Vector3.FORWARD*0.02)
 	assert(room.cam.position.z>=1.85)
+	# Check that each interactive prop can be targeted from its stop.
 	for id in ["chair","tape_deck","manifest","dystenvia"]:
 		room.point_at(id)
 		print(id, " = ",room.nearby())

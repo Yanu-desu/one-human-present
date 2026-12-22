@@ -48,6 +48,7 @@ func set_levels(options):
 func level(value):
 	return linear_to_db(maxf(0.00001,value/100.0))
 
+# Route footsteps, clues and result sounds to separate players so they can overlap.
 func play(id):
 	if DisplayServer.get_name()=="headless": return
 	var player=host.sfx
@@ -58,6 +59,7 @@ func play(id):
 	player.volume_db=LEVELS[id]+level(clues if id=="gate" else effects)
 	player.play()
 
+# Use distance walked to time footsteps and ignore large jumps between camera stops.
 func _process(dt):
 	if not host or tracks.is_empty(): return
 	var at=host.room.cam.position
@@ -71,6 +73,7 @@ func _process(dt):
 				play("step")
 	else: walked=0.0
 	last_pos=at
+	# Lower the music under recordings, speech and menus.
 	var desired=0.26 if host.tape.playing else (0.42 if host.speech.playing and host.options.voices>0 else (0.54 if host.overlay!="" else 1.0))
 	duck=move_toward(duck,desired,dt*(5.0 if desired<duck else 1.5))
 	for i in tracks.size():

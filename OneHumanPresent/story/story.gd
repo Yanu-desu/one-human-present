@@ -1,5 +1,7 @@
 extends RefCounted
 
+#region Radio advice and opening interview
+# Advice lines are indexed by the blocked slot the player sees.
 const RADIO_WARNINGS = [
 	["Dystenvia", "Cross out card one. That's the worst risk."],
 	["Dystenvia", "Leave card two alone. It's too dangerous."],
@@ -7,6 +9,7 @@ const RADIO_WARNINGS = [
 ]
 
 ## Each cue is [speaker, subtitle]. Tape sequences start with a sound caption.
+# Iona introduces the shelter, the rules and the first set of evidence.
 const SCENES = {
 	"intro": [
 		["Dystenvia", "The fans in the sealed wing just slowed again. A woman’s sharing her mask with her boy. He’s turning blue."],
@@ -69,6 +72,7 @@ const SCENES = {
 	],
 }
 
+# Short labels for evidence collected during the opening case.
 const FRAGMENTS = {
 	"platform_list": "Platform list",
 	"gate_recording": "Gate 6 · A voice",
@@ -82,6 +86,10 @@ static func fragment(id: String) -> String:
 	return FRAGMENTS.get(id, "")
 
 
+#endregion
+
+#region Witness reports and evidence labels
+# Case summaries and evidence text for the records screen.
 ## Fragment keys are stable across interviews. Their labels and testimony belong to a case.
 const CASES = {
 	"iona": {
@@ -126,10 +134,15 @@ const CASES = {
 	},
 }
 
+#endregion
+
+#region Recordings and later interviews
+# Reuse the same recording captions whenever these clues are replayed.
 const PULSES = ["Intake", "[Two heart monitors overlap. A quick pulse skips a beat. The slower one keeps going.]"]
 const SEAL = ["Gate 6", "[The closing bell rings. A seal lever squeaks and comes down hard. Twice.]"]
 const AIR = ["Ward fan", "[A relay drops. The fan slows. The recorded air allowance settles at 420 people.]"]
 
+# Later witnesses share cue names so the session can use one dialogue flow.
 const INTERVIEWS = {
 	"mim": {
 		"intro": [
@@ -267,6 +280,10 @@ const INTERVIEWS = {
 	},
 }
 
+#endregion
+
+#region Final testimony and endings
+# Play after all four reports are signed, before the final decision.
 const REVELATION = [
 	["You", "I remember the wire now. I handed you my badge after I crossed. I wanted you inside before the ash hit."],
 	["Dystenvia", "You signed the same exception for hundreds of families. We thought we’d found them beds."],
@@ -278,6 +295,7 @@ const REVELATION = [
 	["Printer", "RESIDENTIAL WING   /   Awaiting clerk’s signature."],
 ]
 
+# Each decision ID points to the closing exchange before the credits.
 const ENDINGS = {
 	"certify": [
 		["Printer", "Census certified. Residential wing open. Ventilation set for 420."],
@@ -299,6 +317,10 @@ const ENDINGS = {
 	],
 }
 
+#endregion
+
+#region Dialogue and evidence lookups
+# Look up the cue in the opening script or the selected witness interview.
 static func case_lines(who: String, id: String) -> Array:
 	return lines(id) if who == "iona" else INTERVIEWS.get(who, {}).get(id, []).duplicate(true)
 
@@ -308,6 +330,7 @@ static func title(who: String) -> String:
 static func fact(who: String) -> String:
 	return CASES.get(who, {}).get("fact", "")
 
+# Resolve a shared evidence ID to the wording for this particular witness.
 static func case_fragment(who: String, id: String) -> String:
 	return CASES.get(who, {}).get("fragments", {}).get(id, "")
 
@@ -322,3 +345,4 @@ static func ending(id: String) -> Array:
 
 static func final_lines() -> Array:
 	return REVELATION.duplicate(true)
+#endregion

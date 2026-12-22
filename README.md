@@ -8,7 +8,11 @@ Extract the ZIP, run **One Human Present.exe** and choose **New Game** for the p
 
 ![Iona sits across the desk as you choose how to handle a worm alarm at the shelter gate.](docs/interview.png)
 
-## Your shift
+## Local Virus Duel build
+
+Choose **New Virus Duel** for a randomized three-card hand. Strike, guard, bluff or give a card away. Each of the four witnesses has a unique ability and a stronger phase at 8 Corruption. [Read the duel rules](OneHumanPresent/README.md#virus-duel). **Classic Interview** keeps the original incident campaign. Both modes share a checkpoint.
+
+## Classic Interview
 
 Interview four witnesses, search the room for evidence and decide which statement to sign. Each round offers three responses to a security incident. Choose one and play the card to see what happens to the shelter. Keep your Corruption below 12.
 

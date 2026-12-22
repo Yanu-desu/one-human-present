@@ -3,6 +3,7 @@ extends RefCounted
 ## indices for display. Preserve the source order and existing incident IDs.
 ## See Planning/defensive-sources.md for the guidance behind each decision.
 
+# Threat names used to introduce each witness.
 const TYPES = {
 	"iona": "Network worm",
 	"mim": "Spyware",
@@ -10,6 +11,7 @@ const TYPES = {
 	"vesper": "Ransomware",
 }
 
+# Plain-language descriptions for the player before choosing a defense.
 const TRAITS = {
 	"iona": "She copies herself between connected machines without waiting for a click.",
 	"mim": "She quietly watches what you type and steals private information.",
@@ -20,6 +22,7 @@ const TRAITS = {
 # Card order is contained, partial defense, breach. Append new incidents
 # within each case so that existing checkpoint and review indices stay valid.
 const CASES = {
+	# Iona tests whether the player can contain a spreading worm.
 	"iona": [
 		{
 			"title": "The last ten names",
@@ -76,6 +79,7 @@ const CASES = {
 			],
 		},
 	],
+	# Mim tests how the player responds to spyware.
 	"mim": [
 		{
 			"title": "A light that listens",
@@ -132,6 +136,7 @@ const CASES = {
 			],
 		},
 	],
+	# Sable tests whether the player can spot a disguised threat.
 	"sable": [
 		{
 			"title": "The grain invoice",
@@ -188,6 +193,7 @@ const CASES = {
 			],
 		},
 	],
+	# Vesper tests how the player handles files locked for ransom.
 	"vesper": [
 		{
 			"title": "A winter of records",

@@ -7,6 +7,7 @@ uniform int surface_kind; // painted steel, poured concrete, floor, canvas
 varying vec2 coord;
 varying float height;
 
+// Project wear onto the dominant face so neighboring surfaces share a texture scale.
 void vertex() {
 	vec3 pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	vec3 n = abs(normalize(MODEL_NORMAL_MATRIX * NORMAL));
@@ -14,6 +15,7 @@ void vertex() {
 	height = pos.y;
 }
 
+// Blend several scales of the damage mask before applying material-specific wear.
 void fragment() {
 	bool cloth = surface_kind == 3;
 	bool concrete = surface_kind == 1 || surface_kind == 2;

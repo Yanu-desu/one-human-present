@@ -16,6 +16,8 @@ var saved := false
 var message := ""
 
 
+#region Rating form and button actions
+# Prepare a local feedback form for the current witness.
 func open_for(case_id: String, test: bool) -> void:
 	_case = case_id if case_id in CASES else ""
 	_path = "user://verification-feedback.jsonl" if test else "user://playtest.jsonl"
@@ -28,6 +30,7 @@ func _reset() -> void:
 	message = "" if _case != "" else "Open feedback from an active case."
 
 
+# Handle edits, reset and explicit submission from the overlay buttons.
 func action(id: String) -> void:
 	if id == "fb_reset":
 		_reset()
@@ -61,6 +64,10 @@ func action(id: String) -> void:
 			return
 
 
+#endregion
+
+#region Local response storage
+# Stage the old responses and the new JSON line together before replacing the file.
 func _append(record: Dictionary) -> bool:
 	# Complete a staged copy before replacing the local log. A failed retry
 	# leaves the last successful version untouched.
@@ -85,6 +92,10 @@ func _append(record: Dictionary) -> bool:
 	return false
 
 
+#endregion
+
+#region Feedback layout and prompts
+# Show the current selections and the status of the last save attempt.
 func draw(h) -> void:
 	h.plate(200, 40, 880, 640)
 	h.txt("PLAYTEST     /     " + _case.to_upper(), 240, 65, 16, h.MINT, h.mono)
@@ -104,6 +115,7 @@ func draw(h) -> void:
 		h.button("fb_save", "Save locally", 810, 599, 230, 48, true)
 
 
+# Build one row of choices using the field name to route clicks.
 func _question(h, field: String, prompt: String, y: int) -> void:
 	h.txt(prompt, 240, y, 19, h.PAPER, h.heavy)
 	for i in LABELS[field].size():
@@ -116,3 +128,4 @@ func _question(h, field: String, prompt: String, y: int) -> void:
 				h.txt(label if selected else "Skipped", 240, y + 34, 19, h.MINT if selected else h.MUTED)
 		else:
 			h.button(PREFIX[field] + str(i), ("✓  " if selected else "") + label, x, top, 260, 44, selected)
+#endregion

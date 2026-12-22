@@ -22,6 +22,7 @@ func _initialize():
 	afterburn()
 	quit()
 
+# Save the generated image as a texture the room can load directly.
 func bake(source,id):
 	source.generate_mipmaps()
 	var tex=ImageTexture.create_from_image(source)
@@ -29,6 +30,8 @@ func bake(source,id):
 	print("Baked ",id," ",source.get_size()," ",error_string(error))
 	assert(error==OK)
 
+#region Tileable surface damage
+# Combine broad stains, fine grit and hand-drawn damage in one texture.
 func wear():
 	# RG hold cloudy dirt and aggregate. B holds fine cuts. A holds cracked
 	# concrete. Periodic noise prevents lighting seams between adjacent panels.
@@ -54,6 +57,7 @@ func wear():
 		crack(Vector2(rng.randf()*N,rng.randf()*N),rng.randf()*TAU,3,13)
 	bake(mask,"wear")
 
+# Wrap marks across the image edges so the damage pattern tiles cleanly.
 func etch(point,channel,value):
 	var x=posmod(roundi(point.x),N)
 	var y=posmod(roundi(point.y),N)
@@ -61,6 +65,7 @@ func etch(point,channel,value):
 	c[channel]=maxf(value,c[channel])
 	mask.set_pixel(x,y,c)
 
+# Trace a fracture through the damage mask.
 func crack(origin,angle,depth,amount):
 	for k in amount:
 		angle+=rng.randf_range(-0.58,0.58)
@@ -74,6 +79,10 @@ func crack(origin,angle,depth,amount):
 		if depth>1 and rng.randf()<0.34:
 			crack(origin,angle+rng.randf_range(-1.25,1.25),depth-1,maxi(3,amount/2))
 
+#endregion
+
+#region Skyline and distant fires
+# Paint the distant skyline in layers before adding the foreground details.
 func afterburn():
 	sky=Image.create(W,H,false,Image.FORMAT_RGB8)
 	# A hot inversion trapped between the skyline and the soot.
@@ -143,6 +152,7 @@ func afterburn():
 func bar(x,y,w,h,color):
 	sky.fill_rect(Rect2i(x,y,w,h),color)
 
+# Build a single silhouette and its rows of windows.
 func tower(x,y,w,color):
 	bar(x,y,w,H-y,color)
 	for i in int(w/4):
@@ -158,3 +168,4 @@ func tower(x,y,w,color):
 			elif roll>0.36:
 				bar(x+col*10+3,y+floor*14+6,5,7,color*0.68)
 
+#endregion

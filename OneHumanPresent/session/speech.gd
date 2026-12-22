@@ -25,6 +25,7 @@ func finish():
 	duration=0.0
 	level=0.0
 
+# Clear the last take first so a missing recording leaves the new caption silent.
 func start_line(entry:Array):
 	finish()
 	var path=path_for(entry)
@@ -35,6 +36,7 @@ func start_line(entry:Array):
 	available=true
 	duration=voice.get_length()
 	stream=voice
+	# Measure loudness in 20 ms windows for mouth animation.
 	if voice.format==AudioStreamWAV.FORMAT_16_BITS and not voice.stereo:
 		var bytes=voice.data
 		var stride=maxi(1,voice.mix_rate/50)
@@ -48,6 +50,7 @@ func start_line(entry:Array):
 			envelope.append(clampf(sqrt(power/maxi(n,1))*7.2,0,1))
 	if DisplayServer.get_name()!="headless": play()
 
+# Account for audio output latency so the jaw follows what the player hears.
 func sample_mouth(dt):
 	if not available: return -1.0
 	elapsed+=dt

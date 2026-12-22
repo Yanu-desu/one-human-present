@@ -62,6 +62,9 @@ var saved_pose:Transform3D
 # transform is saved separately and never participates in a dialogue move.
 const SHOTS={
 	"desk":[Vector3(0,1.28,1.60),Vector3(0,1.039,-0.12),44.0],
+	"hand":[Vector3(-0.07,1.62,2.27),Vector3(-0.07,0.94,0.665),48.0],
+	"board":[Vector3(-0.07,1.79,2.22),Vector3(-0.07,0.91,0.68),49.0],
+	"played":[Vector3(-0.11,1.68,2.22),Vector3(-0.11,0.93,0.665),48.0],
 	"wide":[Vector3(-0.08,1.35,1.78),Vector3(0,1.015,-0.15),47.0],
 	"witness":[Vector3(-0.115,1.29,1.46),Vector3(0,1.093,-0.23),37.5],
 	"guide":[Vector3(0.17,1.28,1.61),Vector3(0.067,1.081,-0.17),42.0],
@@ -89,6 +92,8 @@ var blocks=[
 	Rect2(-2.69,-2.0,1.08,1.86)
 ]
 
+#region Build the room and position the cast
+# Build the 3D scene in code. Start here to find where each prop or character is created.
 func _ready():
 	var environment=Environment.new()
 	environment.background_mode=Environment.BG_COLOR
@@ -104,6 +109,12 @@ func _ready():
 	equipment()
 	batch_boxwork()
 	construction=false
+	for i in LANES.size():
+		for j in 3:
+			var point=card_slot(i)+Vector3((j-1)*0.053,0.003,0.128-ROW_GAP)
+			var lamp=box(point,Vector3(0.043,0.003,0.012),"+a6e6d7")
+			lamp.visible=false
+			board_lights.append(lamp)
 	speaker_box()
 	for id in CHARACTERS:
 		person(Vector3(0.63,0,-0.47) if id=="dystenvia" else Vector3(0,0,-0.23),id)
@@ -133,7 +144,7 @@ func _sync_cast():
 	intercom_led.visible=talking==1
 
 func _frame():
-	return PROLOGUE_SHOTS[shot] if prologue else SHOTS[shot]
+	return PROLOGUE_SHOTS[shot] if prologue and PROLOGUE_SHOTS.has(shot) else SHOTS[shot]
 
 func set_reduced_motion(value:bool):
 	reduced_motion=value
@@ -144,6 +155,10 @@ func set_reduced_motion(value:bool):
 func set_mouth_level(value:float):
 	mouth_level=clampf(value,0.0,1.0) if value>=0 and is_finite(value) else -1.0
 
+#endregion
+
+#region Dialogue camera movement
+# Start a camera move from the current view so changing speakers can interrupt a shot.
 func set_shot(id:String):
 	if not seated: return
 	var requested=id if SHOTS.has(id) else "desk"
@@ -153,7 +168,7 @@ func set_shot(id:String):
 	shot_start=cam.transform
 	shot_start_fov=cam.fov
 	shot_elapsed=0.0
-	shot_duration=0.44 if shot=="desk" else 0.70
+	shot_duration=0.44 if shot in ["desk","hand","board"] else 0.70
 	if reduced_motion: _finish_shot()
 
 func _target_pose():
@@ -180,6 +195,9 @@ func _update_shot(dt):
 	cam.transform=shot_start.interpolate_with(_target_pose(),u)
 	cam.fov=lerpf(shot_start_fov,_frame()[2],u)
 
+#endregion
+
+#region Witness expressions, speech and tape playback
 func set_reaction(id:String):
 	reaction=id if id in REACTION_IDS else "idle"
 	if reduced_motion:
@@ -211,6 +229,10 @@ func set_witness(id:String):
 	witness=next
 	_sync_cast()
 
+#endregion
+
+#region Chair, interaction targets and free movement
+# Save the walk camera when sitting down so standing restores the previous view.
 func set_seated(value:bool):
 	if value==seated: return
 	seated=value
@@ -227,6 +249,7 @@ func set_priority(value:String):
 	side={"left":-1,"right":1}.get(value,0)
 	for b in beacons: b.visible=signf(b.position.x)==side
 
+# Guided navigation moves directly to a predefined stop facing the selected object.
 func point_at(target:String):
 	if not STOPS.has(target): return
 	seated=false
@@ -236,6 +259,7 @@ func point_at(target:String):
 	cam.position=STOPS[target]
 	cam.look_at(TARGETS[target])
 
+# Choose the interaction target for the prompt and the Use action.
 func nearby()->String:
 	if seated: return ""
 	var match_id=""
@@ -271,6 +295,9 @@ func _step(move:Vector3):
 			if block.has_point(Vector2(p.x,p.z)): safe=false
 		if safe: cam.position=p
 
+#endregion
+
+#region Animate the camera, characters and faces
 func _process(dt):
 	phase=0.0 if reduced_motion else phase+dt
 	for k in REACTION_IDS.size():
@@ -320,6 +347,7 @@ func _process(dt):
 	elif witness==4:
 		for i in latches.size(): latches[i].rotation.z=0.047*sin(phase*1.6+0.7*i)
 
+# Combine speech and reaction animation on the same face.
 func pose_face(i,h,syllable):
 	var guide=i==1
 	var delight=expression[0] if not guide else 0.24*expression[1]
@@ -366,6 +394,9 @@ func pose_face(i,h,syllable):
 		arms[idx].rotation.z=s*(0.21+alarm*0.09-broken*0.13)
 		arms[idx].position.y=0.939+0.027*alarm-0.035*broken
 
+#endregion
+
+#region Materials, mesh builders, lights and labels
 func worn(c,kind=0):
 	var key=c+str(kind)
 	if not weathered.has(key):
@@ -488,6 +519,10 @@ func words(p,msg,size,c,host=self):
 	tag.position=p
 	return tag
 
+#endregion
+
+#region Character models, hair and restraints
+# Build one figure and keep references to the parts that move during dialogue.
 func person(p,id):
 	var projected=id!="dystenvia"
 	var base=group(p)
@@ -836,6 +871,9 @@ func malware(id,base,head,hair,shine,accent):
 			ball(Vector3(0,1.017,0.168),Vector3(0.009,0.009,0.002),"211c1c",base)
 			box(Vector3(0,1.006,0.168),Vector3(0.009,0.016,0.002),"211c1c",base)
 
+#endregion
+
+#region Shelter architecture and desk equipment
 func batch_boxwork():
 	# Static only. The animated controls, cast, arrows, weather and layered
 	# transparencies remain separate so they can still move and sort.
@@ -981,6 +1019,35 @@ func speaker_box():
 		for y in [-0.10,0.10]:
 			ball(Vector3(x,y,0.082),Vector3(0.005,0.005,0.004),DARK,intercom)
 
+const SLOT_SPACING=0.298
+const SLOT_SIZE=Vector2(0.215,0.342)
+const LANES=["A","B","C","D"]
+const ROW_GAP=0.39
+var board_lights=[]
+
+static func card_slot(i:int)->Vector3:
+	return Vector3((i-1.5)*SLOT_SPACING,0.858,0.861)
+
+func table():
+	# Four lanes. The twelve indicators on the far side mirror the witness meter.
+	box(Vector3(0,0.839,0.666),Vector3(1.20,0.006,0.819),"262524")
+	box(Vector3(0,0.845,0.666),Vector3(1.18,0.004,0.009),"9b7952")
+	for i in LANES.size():
+		var pad=card_slot(i)
+		for row in 2:
+			var p=pad-Vector3(0,0,row*ROW_GAP)
+			box(p-Vector3(0,0.012,0),Vector3(SLOT_SIZE.x+0.014,0.008,SLOT_SIZE.y+0.014),"988569" if row==0 else "626969")
+			box(p-Vector3(0,0.006,0),Vector3(SLOT_SIZE.x,0.005,SLOT_SIZE.y),DARK if row==0 else "191e23")
+		words(pad,LANES[i],0.06,"c1ac89").rotation.x=-PI/2
+		var seal=pad-Vector3(0,0,ROW_GAP)
+		for side in [-1,1]:
+			for end in [-1,1]:
+				box(seal+Vector3(0.039*side,0,0.025*end),Vector3(0.096,0.003,0.006),"b49c74").rotation.y=side*end*0.57
+		tube(seal,0.024,0.005,"b49c74")
+		tube(seal+Vector3(0,0.003,0),0.011,0.006,"121314")
+		for j in 3:
+			box(seal+Vector3((j-1)*0.053,0,0.128),Vector3(0.043,0.003,0.012),"55545a")
+
 func equipment():
 	# Terminals, physical recorder and steel workstation
 	box(Vector3(0,0.765,0.56),Vector3(2.17,0.125,1.21),DARK)
@@ -993,11 +1060,7 @@ func equipment():
 		box(Vector3(s*0.882,0.21,0.55),Vector3(0.06,0.082,1.044),STEEL)
 		for z in [0.052,0.617,1.053]:
 			tube(Vector3(s*1.01,0.834,z),0.02,0.012,DARK)
-	for i in 3:
-		var x=(i-1)*0.327
-		box(Vector3(x,0.842,0.512),Vector3(0.255,0.011,0.316),"34373b")
-		box(Vector3(x,0.849,0.512),Vector3(0.241,0.005,0.302),DARK)
-		words(Vector3(x,0.855,0.503),str(i+1),0.072,"908e89").rotation.x=-PI/2
+	table()
 	for p in [Vector3(0,0,1.42),Vector3(0,0,-0.235)]:
 		var chair=group(p)
 		if p.z>0: chair.rotation.y=PI
@@ -1056,3 +1119,4 @@ func equipment():
 	for j in 3: box(Vector3(-0.717+j*0.028,1.006,0.311),Vector3(0.02,0.012,0.006),LIGHT)
 
 
+#endregion

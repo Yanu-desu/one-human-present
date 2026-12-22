@@ -11,6 +11,7 @@ func check(condition,why):
 		failures+=1
 		push_error(why)
 
+# Seed the draws and disable disk saves so scoring tests are repeatable.
 func _initialize():
 	var f=CaseFile.new()
 	f.path=""
@@ -20,6 +21,7 @@ func _initialize():
 		check(deck.size()>=6 and Rules.Incidents.TYPES.has(id),"Six incidents and an explicit threat type")
 		f._begin(id,{},[])
 		var seen=[]
+		# Walk a full deck to check incident coverage and card text.
 		for n in deck.size():
 			var event=f.incident()
 			check(f.data.incident not in seen,"Incident cannot repeat before deck runs out")
@@ -32,6 +34,7 @@ func _initialize():
 			f.data.number+=1
 			Rules.draw(f.data,f.rng)
 		check(f.data.incident!=seen[-1],"No immediate repeat across reshuffle")
+		# Try every selection against every Copy placement, including no shield.
 		for slot in 3:
 			for used in [-1,0,1,2]:
 				f._begin(id,{},[])
@@ -52,6 +55,7 @@ func _initialize():
 				check(f.use_copy(1)==(used<0),"Spent flag persists independently of active effect")
 				check(f.ask_overseer() and not f.ask_overseer(),"One intervention")
 				check(not f.resolve(d.blocked) and d.order[d.blocked]==2,"Unsafe option blocked")
+		# Exercise every pair of starting totals and check the tie-break path.
 		for us in 12:
 			for enemy in 12:
 				for rank in 3:

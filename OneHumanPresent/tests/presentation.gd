@@ -3,6 +3,7 @@ extends RefCounted
 const Story=preload("res://story/story.gd")
 const Speech=preload("res://session/speech.gd")
 
+# Check the spoken lines and recording coverage across the cast.
 func check_cast(suite):
 	var lines=Story.final_lines()
 	lines.append_array(Story.RADIO_WARNINGS)
@@ -26,6 +27,7 @@ func check_cast(suite):
 		suite.check(wav!=null and wav.format==AudioStreamWAV.FORMAT_16_BITS and not wav.stereo and wav.mix_rate==24000 and wav.get_length()>0.5,"Playable PCM speech for "+path)
 	suite.check(roles.size()==6 and seen.size()==104,"Six roles and 104 unique spoken lines")
 
+# Exercise playback and framing, adding visual checks when rendering is available.
 func run(g,suite):
 	check_cast(suite)
 	var graphical=not suite.review.is_empty()
@@ -62,6 +64,7 @@ func run(g,suite):
 	suite.check(g.index==last-1 and g.room.shot=="guide" and g.room.actors[1].visible,"Back up one line")
 	g.action("continue")
 	g.action("menu")
+	# Keep a reference time to detect dialogue advancing behind a menu.
 	var paused_time=g.line_time
 	if graphical:
 		suite.check(g.speech.stream_paused,"Pause voice in a menu")

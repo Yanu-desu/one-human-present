@@ -5,6 +5,7 @@ func _initialize():
 	var f=CaseFile.new()
 	f.path=""
 	f.rng.seed=2411
+	# Compare fixed strategies over the same number of cases.
 	for policy in ["best","unsafe","first","first_copy","partial"]:
 		var wins=0
 		var drawn=0
@@ -12,6 +13,7 @@ func _initialize():
 		for sample in 100:
 			f._begin(f.CASES[sample%4],{},[])
 			f.phase("deal")
+			# Limit each simulation so a stalled interview is counted as unresolved.
 			for n in 24:
 				var pick=0
 				if policy=="best": pick=f.data.order.find(0)

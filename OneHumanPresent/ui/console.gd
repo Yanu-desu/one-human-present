@@ -1,6 +1,8 @@
 extends Control
 
 const Story=preload("res://story/story.gd")
+const InkDeck=preload("res://ui/ink_deck.gd")
+const Duel=preload("res://rules/duel.gd")
 const Rules=preload("res://rules/defense.gd")
 const Incidents=preload("res://rules/incidents.gd")
 const PAPER=Color("f5f1e5")
@@ -24,6 +26,7 @@ var g
 var hover=""
 var key_focus=""
 var targets={}
+var card_shapes={}
 var body=SystemFont.new()
 var mono=SystemFont.new()
 var heavy=SystemFont.new()
@@ -33,6 +36,7 @@ var top_fade=GradientTexture2D.new()
 var bottom_fade=GradientTexture2D.new()
 var patina=NoiseTexture2D.new()
 
+#region Prepare the HUD and handle navigation
 func _ready():
 	mouse_filter=Control.MOUSE_FILTER_STOP
 	var grit=FastNoiseLite.new()
@@ -57,11 +61,16 @@ func _ready():
 	bottom_fade.gradient.offsets=PackedFloat32Array([0.0,0.25,1.0])
 	bottom_fade.fill_to=Vector2.DOWN
 
+# Check the card outline so an empty corner of a tilted card does not count as a hit.
 func point(p):
 	key_focus=""
+	var previous=hover
 	hover=""
 	for key in targets:
-		if targets[key].has_point(p): hover=key
+		if targets[key].has_point(p) and (not card_shapes.has(key) or Geometry2D.is_point_in_polygon(p,card_shapes[key])):
+			hover=key
+			# Resolve overlapping edges in the same order as the hand's mesh depth.
+			if key.begins_with("pick") and key==previous: break
 	mouse_default_cursor_shape=Control.CURSOR_POINTING_HAND if hover!="" else Control.CURSOR_ARROW
 
 func navigate(key):
@@ -73,6 +82,9 @@ func navigate(key):
 	key_focus=ids[next]
 	hover=key_focus
 
+#endregion
+
+#region Shared drawing and button helpers
 func box(x,y,w,h,c,b=null):
 	var r=Rect2(x,y,w,h)
 	draw_rect(r,c)
@@ -94,6 +106,7 @@ func paragraph(t,x,y,w,size=22,c=PAPER):
 
 
 
+# Register the action ID alongside the button so main.gd can handle the click.
 func button(id,title,x,y,w,h=40,accent=false):
 	targets[id]=Rect2(x,y,w,h)
 	var over=id==hover
@@ -136,12 +149,17 @@ func emblem(x,y):
 		line(x+7,y+23,x+23,y+23+s*11,PAPER,2)
 		line(x+23,y+23+s*11,x+39,y+23,PAPER,2)
 
+#endregion
+
+#region Choose the screen and rebuild input targets
 func _draw():
 	if not g: return
 	who=g.file.who()
 	ordinal="%02d"%g.file.ordinal()
 	tint=TINT[who]
+	# Discard last frame's hit areas before drawing the controls currently on screen.
 	targets.clear()
+	card_shapes.clear()
 	match g.mode:
 		"home": home()
 		"briefing": briefing()
@@ -155,7 +173,9 @@ func _draw():
 		"records": records()
 		"choice": choice()
 		"credits": credits()
-	if g.mode!="home" and not (g.mode=="walk" and g.free_walk):
+	if g.mode=="desk":
+		quiet("menu","Menu",1190,13,76,38)
+	elif g.mode!="home" and not (g.mode=="walk" and g.free_walk):
 		button("menu","Menu",1157,24,96,40)
 	if g.overlay!="":
 		targets.clear()
@@ -163,10 +183,17 @@ func _draw():
 	if key_focus!="" and targets.has(key_focus):
 		var outline=targets[key_focus].grow(3)
 		corners(outline.position.x,outline.position.y,outline.size.x,outline.size.y,GOLD)
+	if g.reconnect>0 and g.mode=="desk":
+		var fade=clampf(1.0-absf(g.reconnect-0.34)/0.34,0,1)
+		box(0,0,1280,720,Color(0.01,0.015,0.02,fade))
+		center("RECONNECTING   /   TERMINAL 02",0,335,1280,21,Color(GOLD,fade),mono)
 	if g.file.save_failed:
 		box(333,0,614,32,BLOOD)
 		center("Unable to save. Keep the game open to keep your progress.",333,4,614,17,PAPER,heavy)
 
+#endregion
+
+#region Title screen and mission briefing
 func home():
 	draw_texture_rect(left_fade,Rect2(0,0,724,720),false)
 	txt("ONE HUMAN",76,125,76,PAPER,headline,387)
@@ -176,9 +203,9 @@ func home():
 		var y=153+(i*i*31+i*5)%137
 		line(x,y,x+1+(i%13),y-0.75,Color("090a0b84"),1+i%2)
 	box(80,333,53,3,BLOOD)
-	var labels=["New Game","Continue","Options","Exit"]
-	var ids=["new","continue","settings","quit"]
-	for i in 4:
+	var labels=["New Virus Duel","Continue","Classic Interview","Options","Exit"]
+	var ids=["duel","continue","new","settings","quit"]
+	for i in 5:
 		var y=371+i*53
 		var on=i!=1 or g.saved
 		if on: targets[ids[i]]=Rect2(78,y,267,48)
@@ -196,10 +223,39 @@ func briefing():
 	paragraph("Now the shelter is cutting their air. Four malicious programs hold the records. You need all four signatures to open the wing.",73,405,448,21)
 	button("continue","Enter the interrogation room",73,566,343,50,true)
 
+#endregion
+
+#region Interview panels, responses and subtitles
 func case_tag():
 	draw_texture_rect(top_fade,Rect2(0,0,1280,129),false,Color(1,1,1,0.68))
 	txt("%02d   /   %s"%[g.file.ordinal(),who.to_upper()],36,26,16,tint,mono)
 	txt(Incidents.TYPES[who],36,49,18,PAPER,heavy)
+
+func cut_panel(x,y,w,h,color):
+	draw_colored_polygon(PackedVector2Array([
+		Vector2(x,y),Vector2(x+w,y),Vector2(x+w,y+h-14),
+		Vector2(x+w-14,y+h),Vector2(x,y+h)]),color)
+
+func response(id,title,x,y,w,h,detail="",enabled=true):
+	if enabled: targets[id]=Rect2(x,y,w,h)
+	var active=enabled and hover==id
+	var ink=INK if active else (PAPER if enabled else MUTED)
+	var mark=INK if active else (GOLD if enabled else LINE)
+	cut_panel(x,y,w,h,GOLD if active else Color("101516ef"))
+	box(x,y,3,h,mark if not active else PAPER)
+	line(x+48,y+10,x+48,y+h-10,Color("93652c") if active else LINE)
+	var cy=y+h/2.0
+	if active:
+		draw_colored_polygon(PackedVector2Array([Vector2(x+20,cy-7),Vector2(x+30,cy),Vector2(x+20,cy+7)]),INK)
+	elif enabled:
+		line(x+21,cy-6,x+27,cy,mark,2)
+		line(x+27,cy,x+21,cy+6,mark,2)
+	else:
+		box(x+19,cy-3,12,10,MUTED)
+		draw_arc(Vector2(x+25,cy-3),4,PI,TAU,12,MUTED,2)
+	var fs=22 if g.options.large_text else 19
+	txt(title,x+66,cy-fs*0.7 if detail=="" else y+8,fs,ink,heavy,w-86)
+	if detail!="": txt(detail,x+66,y+39,fs-1,ink,body,w-88)
 
 func talk():
 	if g.in_prologue():
@@ -207,13 +263,19 @@ func talk():
 	elif g.cue not in ["final","ending"]: case_tag()
 	var e=g.dialogue[g.index]
 	var speaker=e[0]
-	var sub= "   /   INTERCOM" if g.remote else ("   /   YOUR FRIEND" if speaker=="Dystenvia" else "")
+	var sub="INTERCOM" if g.remote else ("YOUR FRIEND" if speaker=="Dystenvia" else "")
 	var c=MINT if g.remote else (tint if speaker.to_lower()==who else GOLD)
 	var large=g.options.large_text
-	var y=484 if large else 521
+	var y=465 if large else 505
 	shade_bottom(377 if large else 318)
-	txt(speaker.to_upper()+sub,145,y,17,c,mono)
-	txt("%d   /   %d"%[g.index+1,g.dialogue.size()],1000,y,15,MUTED,mono,134,HORIZONTAL_ALIGNMENT_RIGHT)
+	cut_panel(118,y-12,1044,712-y,Color("090e10dc"))
+	box(118,y-12,4,642-y,GOLD)
+	var label=speaker.to_upper()
+	var tag_width=mono.get_string_size(label,HORIZONTAL_ALIGNMENT_LEFT,-1,18).x+40
+	cut_panel(118,y-12,tag_width,34,c)
+	center(label,118,y-7,tag_width,18,INK,mono)
+	txt(sub,134+tag_width,y-5,16,c,mono)
+	txt("%02d  /  %02d"%[g.index+1,g.dialogue.size()],1000,y-5,16,MUTED,mono,134,HORIZONTAL_ALIGNMENT_RIGHT)
 	paragraph(e[1],144,y+32,993,26 if large else 22)
 	var progress=g.speech.progress()
 	if g.tape.playing: progress=clampf(g.tape.get_playback_position()/g.tape.stream.get_length(),0,1)
@@ -235,102 +297,121 @@ func talk():
 	var next="Next"
 	if g.index+1==g.dialogue.size():
 		next={"intro":"Briefing","tutorial":"Start interview","victory":"Review evidence","loss":"See result","recovery":"Recover tape","final":"Make a decision","ending":"See ending"}.get(g.cue,"Back to room")
-	button("continue",next+"   ›",937,646,198,45,true)
+	response("continue",next,866,646,269,45)
 
-func score(x,name,amount,c):
-	txt(name,x,24,18,PAPER,heavy,187)
-	txt("%d / 12"%amount,x+190,25,17,c,mono,84,HORIZONTAL_ALIGNMENT_RIGHT)
-	for i in 12:
-		box(x+i*23,56,20,5,(ALERT if amount>=10 else c) if i<amount else Color("454747"))
+#endregion
 
+#region Desk, card selection and round results
 func desk():
 	var d=g.file.data
 	var result=d.phase=="result"
 	var incident=g.file.incident()
 	var large=g.options.large_text
-	draw_texture_rect(top_fade,Rect2(0,0,1280,134),false,Color(1,1,1,0.72))
-	score(36,"You   /   Corruption",d.result.player if result else d.player,GOLD)
-	score(841,who.capitalize()+"   /   "+Incidents.TYPES[who],d.result.enemy if result else d.enemy,tint)
-	shade_bottom(380 if large else 351)
+	var player=d.result.player if result else d.player
+	var enemy=d.result.enemy if result else d.enemy
+	var fs=20 if large else 17
+	draw_texture_rect(left_fade,Rect2(0,0,392,720),false,Color(1,1,1,0.84))
+	draw_texture_rect(top_fade,Rect2(0,0,1280,90),false,Color(1,1,1,0.52))
+	txt("You  %d/12"%player,28,22,fs,ALERT if player>=10 else GOLD,mono)
+	txt("%s  %d/12"%[who.capitalize(),enemy],150,22,fs,ALERT if enemy>=10 else tint,mono)
 	if result:
 		receipt(d,incident)
 		return
-	var y=417 if large else 445
-	txt("%02d    /    %s"%[d.number,incident.title.to_upper()],105,y,16,GOLD,mono,540)
-	var guide="Choose a defense. Keep your Corruption below 12."
+
+	var selected=g.chosen>=0
+	if d.has("duel"):
+		duel_panel(d,fs)
+	else:
+		classic_panel(d,incident,fs,selected)
+	desk_targets(d,selected)
+
+func classic_panel(d,incident,fs,selected):
+	var x=28
+	var w=290
+	txt("%02d   %s"%[d.number,incident.title],x,79,fs+1,GOLD,heavy,w)
+	paragraph(incident.scene,x,111,w,fs)
+	var y=111+body.get_multiline_string_size(incident.scene,HORIZONTAL_ALIGNMENT_LEFT,w,fs).y+16
+	if selected:
+		paragraph(incident.cards[d.order[g.chosen]][0],x,y,w,fs,GOLD)
+		y+=body.get_multiline_string_size(incident.cards[d.order[g.chosen]][0],HORIZONTAL_ALIGNMENT_LEFT,w,fs).y+12
+	var guide=""
 	if d.tie_break: guide="Tiebreaker. Another tie loses the interview."
-	if g.chosen>=0: guide="Check your choice, then click Play card."
-	if d.blocked>=0: guide="Intercom    /    "+Story.RADIO_WARNINGS[d.blocked][1]
-	if d.copy_slot>=0: guide="Copy protects card %d only. It expires this round."%(d.copy_slot+1)
-	if d.blocked>=0 and g.speech.playing: guide="Intercom    /    "+Story.RADIO_WARNINGS[d.blocked][1]
+	if selected: guide="Click a slot to play. Right-click to cancel."
+	if d.blocked>=0 and g.speech.playing: guide=Story.RADIO_WARNINGS[d.blocked][1]
 	if g.note!="": guide=g.note
-	txt(guide,615,y-1,17,MUTED,body,560,HORIZONTAL_ALIGNMENT_RIGHT)
-	paragraph(incident.scene,104,y+24,1073,23 if large else 20)
-	var row=510 if large else 536
-	for i in 3: response_card(i,incident.cards[d.order[i]][0],row,121 if large else 95)
-	if d.copy_used:
-		txt("Copy on card "+str(d.copy_slot+1) if d.copy_slot>=0 else "Copy used",106,662,16,GOLD if d.copy_slot>=0 else MUTED,heavy)
-	else:
-		button("copy","Copy  ·  1 use",105,649,151,44)
-	if not d.advice_used:
-		button("assist","Call Dystenvia",268,649,164,44)
-	else: center("Call used",268,661,164,16,MUTED)
-	quiet("walk","Search room",455,650,143)
-	quiet("history","History",600,650,108)
-	quiet("rules","How to play",709,650,141)
-	if g.chosen>=0:
-		button("confirm","Play card "+str(g.chosen+1)+"   ›",955,647,220,48,true)
-	else:
-		txt("Select a card",933,660,18,MUTED,body,240,HORIZONTAL_ALIGNMENT_RIGHT)
+	if guide!="": paragraph(guide,x,y,w,fs-1,MUTED)
 
-func response_card(i,label,y,h):
-	var x=104+361*i
-	var w=350
-	var id="pick"+str(i)
-	var dim=g.file.data.blocked==i
-	var active=i==g.chosen
-	var over=hover==id
-	var c=GOLD if active or over else MUTED
-	if not dim: targets[id]=Rect2(x,y,w,h)
-	if g.file.data.copy_slot==i:
-		box(x+5,y-5,w,h,Color("1d302d"),MINT)
-		box(x+1,y-1,w,h,INK)
-	box(x+2,y+4,w,h,Color("0000009a"))
-	box(x,y,w,h,Color("393021") if active else (Color("272927") if over else Color("14191afc")),c if active or over else LINE)
-	draw_texture_rect(patina,Rect2(x,y,w,h),true,Color(1,0.95,0.84,0.07))
-	box(x,y,3,h,GOLD if active else (ALERT if dim else LINE))
-	if dim:
-		txt("×",x+17,y+10,23,ALERT,heavy)
-		txt("Ruled out by Dystenvia",x+51,y+13,17,MUTED,heavy)
-		paragraph(label,x+18,y+44,w-34,16,MUTED)
-		return
-	box(x+14,y+14,26,26,GOLD if active else Color("393d3b"))
-	center(str(i+1),x+14,y+15,26,17,INK if active else PAPER,heavy)
-	paragraph(label,x+52,y+10,w-66,20 if g.options.large_text else 18,PAPER)
-	if active:
-		line(x+1,y+h-2,x+w-1,y+h-2,GOLD,2)
-		corners(x-2,y-2,w+4,h+4,GOLD)
+func desk_targets(d,selected):
+	if not d.copy_used and not (d.has("duel") and d.duel.jam):
+		quiet("copy","Copy",14,655,72)
+	elif d.copy_slot>=0:
+		txt("Copy  %02d"%(d.copy_slot+1),25,665,15,MINT,mono)
+	if not d.advice_used: quiet("assist","Call Dystenvia",99,655,134)
+	quiet("walk","Search room",1132,655,130)
+	for i in 3:
+		if i==d.blocked or (d.has("duel") and not Duel.available(d,i)): continue
+		var id="pick"+str(i)
+		var quad=g.hand.areas[i]
+		if quad.is_empty(): continue
+		var edge=PackedVector2Array()
+		for point in g.hand.Face.EDGE:
+			var uv=point/Vector2(g.hand.Face.SIZE)
+			edge.append(quad[0]+(quad[1]-quad[0])*uv.x+(quad[3]-quad[0])*uv.y)
+		card_target(id,edge)
+		if i==g.chosen or key_focus==id:
+			edge.append(edge[0])
+			draw_polyline(edge,GOLD,1.4,true)
+	if selected and g.room.shot=="board" and g.room.shot_elapsed>=g.room.shot_duration:
+		# Project each 3D lane onto the HUD so it can receive a placement click.
+		for i in g.room.LANES.size():
+			var id="lane"+str(i)
+			var slot=g.hand.slot_polygon(i)
+			if d.has("duel") and d.duel.sealed==i:
+				draw_colored_polygon(slot,Color("7d1f22aa"))
+				continue
+			card_target(id,slot)
+			var hot=hover==id
+			if hot:
+				var image=g.hand.cards[g.chosen].material_override.albedo_texture
+				draw_colored_polygon(slot,Color(1,1,1,0.8),PackedVector2Array([Vector2.ZERO,Vector2.RIGHT,Vector2.ONE,Vector2.DOWN]),image)
+			slot.append(slot[0])
+			draw_polyline(slot,GOLD if hot else Color("edb5689c"),2 if hot else 1,true)
 
+# Keep both the bounding box and the projected corners for each card.
+func card_target(id,quad):
+	var bounds=Rect2(quad[0],Vector2.ZERO)
+	for point in quad: bounds=bounds.expand(point)
+	targets[id]=bounds.intersection(Rect2(0,0,1280,720))
+	card_shapes[id]=quad
+
+# Explain the resolved choice and show its effect on the round.
 func receipt(d,incident):
 	var r=d.result
+	if r.has("card"):
+		duel_receipt(r)
+		return
 	var card=incident.cards[r.rank]
-	var y=417 if g.options.large_text else 451
 	var color=[MINT,GOLD,ALERT][r.rank]
-	txt(Rules.LABELS[r.rank].to_upper()+"   /   "+incident.title.to_upper(),106,y,17,color,mono,545)
-	var shield="Copy expired   −%d     "%r.shield if r.shield else ("Copy expired     " if r.copied else "")
-	txt(shield+"You +%d     %s +%d"%[r.player_gain,who.capitalize(),r.witness_gain],630,y,17,PAPER,heavy,544,HORIZONTAL_ALIGNMENT_RIGHT)
-	txt(card[0],105,y+32,23,PAPER,heavy,1057)
-	paragraph(card[1],105,y+74,1066,23 if g.options.large_text else 20)
+	var fs=20 if g.options.large_text else 17
+	txt(Rules.LABELS[r.rank],28,79,fs+1,color,heavy,290)
+	var shield="Copy  −%d     "%r.shield if r.shield else ("Copy expired    " if r.copied else "")
+	txt(shield+"You +%d     %s +%d"%[r.player_gain,who.capitalize(),r.witness_gain],28,111,fs,color,mono,290)
+	paragraph(card[0],28,155,290,fs)
+	var y=171+body.get_multiline_string_size(card[0],HORIZONTAL_ALIGNMENT_LEFT,290,fs).y
+	paragraph(card[1],28,y,290,fs,MUTED)
 	var tip="Best defense   /   "+incident.cards[0][0] if r.rank!=0 else "Recording secured. You can review it in the room."
-	if r.outcome=="tie": tip="Scores roll back for a tiebreaker. Another tie loses this interview."
+	if r.outcome=="tie": tip="Scores roll back for a tiebreaker. Another tie loses the interview."
 	if r.outcome=="loss": tip="Your signal broke. Earlier statements are safe."
 	if r.outcome=="loss" and r.player==r.enemy: tip="Second tie. "+who.capitalize()+" refused to sign. Retry this interview."
 	if r.outcome=="win": tip=who.capitalize()+" reached the limit and must sign."
-	line(106,630,1175,630)
-	txt(tip,106,659,18,color,body,813)
+	txt(tip,28,663,fs,color,body,972)
 	var next={"win":"Take statement","loss":"See report","tie":"New incident","continue":"Next round"}
-	button("next",next[r.outcome]+"   ›",960,645,215,49,true)
+	button("next",next[r.outcome]+"   ›",1057,652,195,42,true)
 
+#endregion
+
+#region Room navigation and evidence checks
+# Pick the next investigation objective from the evidence already collected.
 func goal_id():
 	var d=g.file.data
 	if d.challenged: return "chair"
@@ -357,6 +438,8 @@ func walk():
 		case_tag()
 		shade_bottom(251)
 		txt(tip,121,565,23,PAPER,heavy)
+		if d.won and d.has("duel") and "Emergency Exit" in d.duel.signals:
+			quiet("passage","Service passage",714,560,210)
 		quiet("free","Walk freely with keys",941,560,205)
 		var places=["tape_deck","manifest","dystenvia","chair"]
 		var labels=["Play tape" if "gate_recording" in d.archive else ("Recover tape" if d.won else "Check recorder"),"Read paper record","Call intercom","Back to desk"]
@@ -403,23 +486,34 @@ func objective(id):
 			draw_circle(pin,4,GOLD)
 
 
+func response_stack(ids,labels):
+	for i in ids.size():
+		response(ids[i],labels[i],725,466+i*66,442,58)
+
 func compare_evidence():
 	shade_bottom()
-	txt("OBSERVATION BOOTH     /     DYSTENVIA",141,479,17,MINT,mono)
-	txt("Paper    "+Story.paper_note(who),141,520,22,PAPER,heavy,965)
-	txt("Audio    "+Story.tape_note(who),141,557,22,PAPER,heavy,965)
-	button("challenge","Question the discrepancy",141,619,342,50,true)
-	button("chat","Talk over intercom",499,619,262,50)
-	button("return","Back to room",778,619,212,50)
+	cut_panel(112,466,589,190,Color("090e10e7"))
+	cut_panel(112,466,148,34,MINT)
+	center("DYSTENVIA",112,471,148,18,INK,mono)
+	txt("OBSERVATION BOOTH",276,472,16,MINT,mono)
+	for i in 2:
+		var y=519+i*52
+		txt(["PAPER","AUDIO"][i],138,y+6,17,GOLD,mono)
+		txt(Story.paper_note(who) if i==0 else Story.tape_note(who),242,y,25,PAPER,heavy,428)
+	line(138,562,668,562)
+	response_stack(["challenge","chat","return"],["Question the discrepancy","Talk over intercom","Back to room"])
 
 func recovery():
 	shade_bottom()
-	txt("Restore the recording",137,503,28,PAPER,heavy)
-	txt(g.note if g.note!="" else "Two copies may be compromised. Which source do you trust?",137,554,19,GOLD)
-	for i in 3:
-		button(["unknown","live","restore"][i],["Unmarked drive","Live infected server","Verified offline archive"][i],137+i*297,608,282,50)
-	quiet("back","Back",1036,609,111)
+	cut_panel(112,466,589,190,Color("090e10e7"))
+	txt("Restore the recording",138,480,28,PAPER,heavy)
+	paragraph(g.note if g.note!="" else "Two copies may be compromised. Which source do you trust?",138,526,534,21,GOLD)
+	response_stack(["unknown","live","restore"],["Unmarked drive","Live infected server","Verified offline archive"])
+	quiet("back","Back",120,606,82)
 
+#endregion
+
+#region Reports, records and endings
 func report():
 	var d=g.file.data
 	var lost=g.mode=="failed"
@@ -473,15 +567,11 @@ func choice():
 	for i in 3:
 		var id=["certify","erase","amend"][i]
 		var y=258+i*86
-		if i==2 and not unlocked:
-			box(175,y,216,59,INK,LINE)
-			center("Amend   /   Locked",175,y+18,216,17,MUTED)
-		else:
-			button(id,FINAL[id],175,y,216,59,id=="amend")
-		txt(options[i],420,y+15,19,PAPER,body,676)
+		var locked=i==2 and not unlocked
+		response(id,"Amend   /   Locked" if locked else FINAL[id],175,y,925,76,options[i],not locked)
 	line(176,525,1100,525)
 	button("records","Review evidence",175,561,216,47)
-	txt("You can revisit this decision after the ending.",420,575,17,MUTED)
+	txt("A deleted interview was recovered." if g.file.hidden_record() else "You can revisit this decision after the ending.",420,575,17,MUTED)
 
 func credits():
 	draw_texture_rect(left_fade,Rect2(0,0,820,720),false)
@@ -496,6 +586,9 @@ func credits():
 
 
 
+#endregion
+
+#region Overlay menus, settings and history
 func modal():
 	box(0,0,1280,720,Color("030505ba"))
 	if g.overlay=="feedback":
@@ -538,7 +631,7 @@ func confirm_page():
 	var pages={
 		"replace":["Start over?","This replaces your Blackout progress and endings. Your earlier versions keep their saves.","new","Start new game"],
 		"import":["Continue an earlier save?","Signed statements and endings carry over. The unfinished interview restarts because the defense cards use new rules. Your old save stays intact.","accept","Continue"],
-		"copy":["Back up card %d?"%(g.chosen+1),"If you play this card, Copy blocks up to 2 Corruption. The backup expires at the end of this round, even if you play a different card. You only get one Copy per interview.","use_copy","Use Copy"]
+		"copy":[("Back up slot %d?" if g.file.data.has("duel") else "Back up card %d?")%(g.chosen+1),"If you play this card, Copy blocks up to 2 Corruption. The backup expires at the end of this round, even if you play a different card. You only get one Copy per interview.","use_copy","Use Copy"]
 	}
 	var p=pages[g.overlay]
 	plate(312,169,656,382)
@@ -553,9 +646,14 @@ func rules_page():
 	txt(who.to_upper()+"   /   "+Incidents.TYPES[who].to_upper(),259,147,17,tint,mono)
 	txt(Incidents.TRAITS[who],259,180,18,PAPER,body,757)
 	var lines=[
-		["Read the incident. Click a defense, then Play card.","The safest response adds 1 Corruption to you and 4 to her. A partial defense gives you 2 each. An unsafe choice gives you 4 and her 1."],
+		["Pick a defense, then click any lit slot to play it.","The card sets the outcome. A safe response adds 1 Corruption to you and 4 to her. A partial defense adds 2 each. An unsafe choice adds 4 to you and 1 to her."],
 		["Stay below 12. Get her to 12 to force a signature.","If you both break, the lower total wins. A tie rolls the scores back. A second tie loses the interview."],
 		["Copy and the intercom each work once per interview.","Select a card, then Copy to block up to 2 damage on it this round. Call Dystenvia to rule out the worst option. Strong defenses secure a tape."]]
+	if g.file.data.has("duel"):
+		lines=[
+			["Pick a card and a lane. Keep your other two cards.","A adds 1 hit. B blocks 1 attack damage. C plays face down for 3 more hits. A caught bluff costs 2 and cancels the card. D gives it away. Learn what each card does by playing it."],
+			["Reach 12 Corruption and you lose. Watch her attack.","If both reach 12 the lower score wins. A tie rolls scores back once. The virus gets desperate at 8. Watch her expression before bluffing."],
+			["Copy and the radio work once per interview.","Copy blocks up to 2 attack damage on the selected card. Call for a tip about this hand. A stronger hit than hers secures a recording."]]
 	for i in lines.size():
 		var y=235+110*i
 		txt(lines[i][0],258,y,20,GOLD,heavy,753)
@@ -588,6 +686,16 @@ func history():
 		paragraph("Your choices and their consequences will appear here after you play a defense card.",333,223,596,21)
 		return
 	var r=entries[g.history_page]
+	if r.has("card"):
+		txt("ROUND %02d    /    %s"%[r.number,r.action],333,192,17,GOLD,mono)
+		txt(r.card,333,232,23,PAPER,heavy)
+		paragraph(r.detail if r.detail!="" else Duel.describe(r.card),333,280,605,18,MUTED)
+		txt("You %+d      %s %+d"%[r.player_gain,who.capitalize(),r.witness_gain],333,452,18,GOLD)
+	else:
+		classic_history(r)
+	history_controls(entries)
+
+func classic_history(r):
 	var scene=Incidents.CASES[who][r.incident]
 	var card=scene.cards[r.rank]
 	txt("ROUND %02d    /    %s"%[r.number,Rules.LABELS[r.rank].to_upper()],333,192,17,GOLD,mono)
@@ -595,7 +703,61 @@ func history():
 	paragraph(card[0],333,280,605,20)
 	paragraph(card[1],333,350,605,18,MUTED)
 	txt("You +%d      %s +%d      Shield %d"%[r.player_gain,who.capitalize(),r.witness_gain,r.shield],333,452,18,GOLD)
+func history_controls(entries):
 	if g.history_page+1<entries.size(): button("older","Earlier round",333,503,191)
 	if g.history_page>0: button("recent","Later round",746,503,201)
 	center("%d / %d"%[g.history_page+1,entries.size()],539,511,202,17,MUTED)
 
+#endregion
+
+func duel_panel(d,fs):
+	var b=d.duel
+	txt("TURN %02d   /   ATTACK %d"%[d.number,b.attacks[0]+int(not b.locks.is_empty())],28,74,fs,GOLD,mono)
+	var state=[]
+	if b.original: state.append("Original")
+	if b.isolated: state.append("Isolated")
+	if b.life: state.append("Second Chance")
+	if b.exposed: state.append("Exposed")
+	if b.safe or b.blind or b.extra: state.append("Powers paused")
+	if b.leak: state.append("Leak")
+	if b.jam: state.append("Copy jammed")
+	if b.delay: state.append("Delayed")
+	if b.owed: state.append("Debt %d"%b.owed)
+	if b.pending: state.append("Stored hit %d"%b.pending)
+	if d.tie_break: state.append("Tiebreak")
+	var message=b.warning if b.warning!="" else Duel.HINTS[who]
+	if g.note!="": message=g.note
+	paragraph(message,28,109,282,fs,MUTED)
+	if state: paragraph(" / ".join(state),28,183,282,fs-2,MINT)
+	var preview=g.chosen
+	if preview<0 and hover in ["pick0","pick1","pick2"]: preview=hover.right(1).to_int()
+	if preview>=0:
+		var id=b.hand[preview]
+		txt(id,28,245,fs+1,GOLD,heavy,284)
+		txt("SLOT %d     SEAL %s"%[preview+1,"41" if b.fake==preview else "14"],28,279,fs-2,MINT,mono)
+		paragraph(InkDeck.CARDS[id][1],28,311,278,fs)
+		if g.chosen<0:
+			txt("Click to choose a lane",28,417,fs,MUTED)
+		for j in (4 if g.chosen>=0 else 0):
+			var off=b.sealed==j
+			var hot=hover=="lane"+str(j)
+			txt(Duel.LANES[j] if not off else "ABCD"[j]+"   Encrypted",28,408+j*36,fs,ALERT if off else (GOLD if hot else PAPER),mono)
+	else:
+		txt("Choose a card",28,247,fs+1,PAPER,heavy)
+		paragraph("Get her to 12 before you reach 12. Read the clues. Slots run from 1 to 3, left to right.",28,288,244,fs,MUTED)
+	if b.locks and not b.paid:
+		button("ransom","Pay / "+b.demand,26,568,230,40)
+		txt("She may keep the cards.",28,615,15,ALERT)
+	quiet("rules","How to play",1045,13,135,38)
+
+func duel_receipt(r):
+	var fs=20 if g.options.large_text else 17
+	var replica=r.outcome=="replica"
+	txt("DUPLICATE OFFLINE" if replica else r.action,28,80,fs,GOLD,mono)
+	txt(r.card,28,125,fs+1,PAPER,heavy,300)
+	txt("You %+d    %s %+d"%[r.player_gain,who.capitalize(),r.witness_gain],28,166,fs,MINT,mono)
+	paragraph(r.detail if r.detail!="" else Duel.describe(r.card),28,214,283,fs)
+	var tips={"replica":"Iona returns at 0. You keep your damage and spent abilities.","loss":"Signal lost. Earlier statements are safe.","win":"Statement secured.","tie":"Scores roll back. A second tie loses.","continue":"Your other cards stay in hand unless an effect replaces them."}
+	txt(tips[r.outcome],28,663,fs,GOLD,body,972)
+	var labels={"replica":"Face original","win":"Take statement","loss":"See report","tie":"Break tie","continue":"Next round"}
+	button("next",labels[r.outcome],1057,652,195,42,true)

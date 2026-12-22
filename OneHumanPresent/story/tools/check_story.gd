@@ -8,6 +8,7 @@ const CUES = {
 	"score_iona": 32.0, "score_mim": 32.0, "score_sable": 32.0, "score_vesper": 32.0,
 }
 
+# Validate the speaker and caption pairs consumed by the dialogue player.
 func check_lines(cue: Array):
 	assert(not cue.is_empty())
 	for pair in cue:
@@ -15,6 +16,7 @@ func check_lines(cue: Array):
 		for s in pair:
 			assert(s is String and not s.is_empty() and s.length() <= 110)
 
+# Check that each introduction explains the threat the player is facing.
 func check_briefings():
 	# Dystenvia leaves the visible room after her final prologue line.
 	var intro = Story.lines("intro")
@@ -26,6 +28,7 @@ func check_briefings():
 		assert(threats[who] in str(briefing).to_lower())
 		assert("verified offline archive" in str(Story.case_lines(who, "recovery")).to_lower())
 
+# Check the cues, evidence and endings referenced by the campaign.
 func _initialize():
 	check_briefings()
 	check_lines(Story.RADIO_WARNINGS)
@@ -55,6 +58,7 @@ func _initialize():
 	check_lines(Story.final_lines())
 	for id in ["certify", "erase", "amend"]:
 		check_lines(Story.ending(id))
+	# Check the audio assets used during playback.
 	var scores = []
 	for id in CUES:
 		var stream = AudioStreamWAV.load_from_file("res://story/%s.wav" % id)

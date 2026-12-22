@@ -7,6 +7,7 @@ var captures := 0
 var review := ""
 
 
+#region Verification and campaign setup
 func check(condition: bool, message: String) -> void:
 	checks += 1
 	if not condition:
@@ -14,9 +15,10 @@ func check(condition: bool, message: String) -> void:
 		push_error("Verification failed: " + message)
 
 
+# Refuse to start the suite on a real player profile.
 func run(g) -> void:
 	game = g
-	if not g.testing or g.file.path != "user://blackout-test.case":
+	if not g.testing or g.file.path != "user://blackout-test-%d.case"%OS.get_process_id():
 		push_error("Verification requires a dedicated test profile.")
 		g.get_tree().quit(1)
 		return
@@ -29,7 +31,8 @@ func run(g) -> void:
 
 	await shot("home")
 	if not review.is_empty():
-		check(g.hud.targets.keys()==["new","settings","quit"],"Continue disabled without a save")
+		check(g.hud.targets.keys()==["duel","new","settings","quit"],"Continue disabled without a save")
+	# Exercise text size, a new game and Continue before the campaign tests.
 	await choose("settings")
 	await shot("options")
 	await choose("large_text")
@@ -48,13 +51,14 @@ func run(g) -> void:
 	await choose("home")
 	await shot("continue")
 	if not review.is_empty():
-		check(g.hud.targets.keys()==["new","continue","settings","quit"],"Main menu has exactly four choices")
+		check(g.hud.targets.keys()==["duel","continue","new","settings","quit"],"Main menu has both campaign modes")
 	await choose("continue")
 	check(g.mode=="desk" and not g.room.actors[1].visible,"Resume alone with Iona")
 	await preload("res://tests/presentation.gd").new().run(g,self)
 	await preload("res://tests/campaign.gd").new().run(g,self)
 	if not review.is_empty() and "--mouse-only" in OS.get_cmdline_user_args():
 		await preload("res://tests/mouse_campaign.gd").new().run(g,self)
+	await preload("res://tests/duel.gd").new().run(g,self)
 	g.speech.finish()
 	g.audio.stop()
 	g.ambience.stop()
@@ -62,12 +66,21 @@ func run(g) -> void:
 	g.sfx.stop()
 	await g.get_tree().create_timer(0.22).timeout
 	print("Verification: %d checks, %d failures, %d screenshots" % [checks, failures, captures])
+	for suffix in ["",".bak",".tmp"]:
+		if FileAccess.file_exists(g.file.path+suffix): DirAccess.remove_absolute(g.file.path+suffix)
 	g.get_tree().quit(1 if failures else 0)
 
 
+#endregion
+
+#region Screenshots and simulated input
+# Only graphical reviews need screenshots. Wait for the UI to settle first.
 func shot(id: String) -> void:
 	if review.is_empty():
 		return
+	if game.mode=="desk" and game.overlay=="":
+		# Capture the settled grip or landing, not the first frame of a camera move.
+		await game.get_tree().create_timer(1.65 if game.file.data.phase=="result" else 0.56).timeout
 	for frame in 2:
 		await RenderingServer.frame_post_draw
 	var image: Image = game.get_viewport().get_texture().get_image()
@@ -86,11 +99,13 @@ func actions(ids: Array) -> void:
 	for id in ids:
 		game.action(id)
 
+# Use action IDs headlessly and exercise visible buttons during graphical reviews.
 func choose(id):
 	if review.is_empty(): game.action(id)
 	else: await click(id)
 
 
+# Compare the restored case against a deep copy of the state before reload.
 func reload_exact() -> void:
 	var expected: Dictionary = game.file.data.duplicate(true)
 	check(not game.file.save_failed, "Last checkpoint write")
@@ -108,8 +123,13 @@ func keypress(code):
 	event.pressed=false
 	game.get_viewport().push_input(event,true)
 
+# Find the current target after drawing, then send a mouse event to the game.
 func click(id):
 	await RenderingServer.frame_post_draw
+	if id.begins_with("lane"):
+		for frame in 90:
+			if game.hud.targets.has(id): break
+			await RenderingServer.frame_post_draw
 	if not game.hud.targets.has(id):
 		check(false,"Button missing: "+id)
 		return
@@ -120,3 +140,4 @@ func click(id):
 	game.get_viewport().push_input(event,true)
 	event.pressed=false
 	game.get_viewport().push_input(event,true)
+#endregion

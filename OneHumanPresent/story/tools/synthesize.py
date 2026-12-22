@@ -11,6 +11,7 @@ RATE = 24000
 OUT = Path(__file__).resolve().parent.parent
 
 
+# Set the output level and interleave the channels for the WAV file.
 def render(name, tracks, db):
     count = len(tracks[0])
     rms = sqrt(sum(sum(v*v for v in t) for t in tracks) / (count * len(tracks)))
@@ -45,12 +46,14 @@ def add(track, time, source):
         track[(start+i) % len(track)] += v
 
 
+# Layer decaying tones to give each impact a short metallic ring.
 def tap(track, time, base, level, duration=0.13):
     for ratio, scale, decay in [(1, 0.54, 6), (2.42, 0.34, 12), (5.15, 0.25, 16)]:
         add(track, time, (level * scale * sin(tau*base*ratio*i/RATE) * exp(-decay*i/(RATE*duration))
                           for i in range(round(duration*RATE))))
 
 
+# Mix delayed copies into the sound to simulate room reflections.
 def room(track, delays):
     dry = track[:]
     for delay, gain in delays:
@@ -59,6 +62,7 @@ def room(track, delays):
             track[i] += dry[i-start] * gain
 
 
+# Generate the paper sounds used when selecting a card.
 def card():
     t = [0.0] * round(0.35*RATE)
     sand = paper_noise(Random(49))
@@ -92,6 +96,7 @@ def printer():
     render('print', [t], -17)
 
 
+# Build the two buzzers heard in the gate recording.
 def gate():
     t = [0.0] * round(2.4*RATE)
     rng = Random(2026)
@@ -108,6 +113,7 @@ def gate():
     render('gate', [t], -16)
 
 
+# Create the monitor recording for Mim's case.
 def monitors():
     t = [0.0] * (RATE * 3)
     # Separate pitches make the skipped beat audible without stereo playback.
@@ -125,6 +131,7 @@ def monitors():
     render('mim', [t], -18)
 
 
+# Build the recorded mechanical impact for Sable's case.
 def stamp():
     t = [0.0] * (RATE * 3)
     for f, amp in [(428, 0.29), (661, 0.21), (1087, 0.14), (1761, 0.064)]:
@@ -141,6 +148,7 @@ def stamp():
     render('sable', [t], -18)
 
 
+# Recreate the fan cue for Vesper's case.
 def ventilation():
     frames = RATE*3
     t = [0.0] * frames
@@ -157,6 +165,7 @@ def ventilation():
     render('vesper', [t], -18)
 
 
+# Build the continuous background loop for the shelter.
 def bunker():
     # All oscillators complete whole cycles. Warm up air filters on their own
     # trailing noise so there is no transient at the loop point.

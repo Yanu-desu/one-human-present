@@ -12,6 +12,7 @@ func check(condition: bool, context: String) -> void:
 		push_error(context)
 
 
+# Use a temporary response log to exercise the form without touching player ratings.
 func _initialize() -> void:
 	var form := Feedback.new()
 	form.open_for("iona", true)
@@ -35,6 +36,7 @@ func _initialize() -> void:
 	check(not FileAccess.file_exists(path), "Closing or editing never saves")
 	form.action("fb_save")
 	check(form.saved and FileAccess.file_exists(path), "Optional fields may be skipped")
+	# Keep the first response for comparison after another submission.
 	var first := FileAccess.get_file_as_string(path)
 	check(JSON.parse_string(first) == {"case": "iona", "confusion": "Using cards"}, "Readable local choices only")
 	form.action("fb_save")
@@ -49,6 +51,7 @@ func _initialize() -> void:
 	form.action("fb_focus5")
 	form.action("fb_save")
 	var data := FileAccess.get_file_as_string(path)
+	# Read back the individual JSON records and check the saved answers.
 	var lines := data.split("\n", false)
 	check(form.saved and lines.size() == 2 and data.begins_with(first), "Append without rewriting prior answers")
 	var expected := {"case": "sable", "clarity": "Very clear", "difficulty": "About right", "confusion": "Nothing"}
